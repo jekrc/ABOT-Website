@@ -1,0 +1,458 @@
+(function () {
+  const $ = function (selector) { return document.querySelector(selector); };
+  const escapeHtml = function (value) {
+    return String(value == null ? '' : value).replace(/[&<>"]/g, function (character) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[character];
+    });
+  };
+  const formatPeso = function (amount) { return '₱' + Number(amount).toLocaleString('en-PH'); };
+  const formatDate = function (value) {
+    return new Date(value).toLocaleDateString('en-PH', { day: 'numeric', month: 'long', year: 'numeric' });
+  };
+  const today = function () { return new Date().toISOString().slice(0, 10); };
+  const validPhone = function (value) { return /^(09|\+639)\d{2}[ -]?\d{3}[ -]?\d{4}$/.test(String(value).trim()); };
+  const nextId = function (items) { return Math.max(0, ...items.map(function (item) { return item.id; })) + 1; };
+  const loadData = function () {
+    try {
+      const saved = localStorage.getItem('abot-db');
+      return saved ? JSON.parse(saved) : window.ABOTData.seed();
+    } catch (error) {
+      console.error('Unable to load ABOT data from local storage; starting with seed data.', error);
+      return window.ABOTData.seed();
+    }
+  };
+
+  const state = {
+    db: loadData(),
+    me: null,
+    sel: null,
+    msg: '',
+    ed: null,
+    ed2: null,
+    rm: null,
+    tab: 'p',
+    tipSel: null,
+    tipTopic: 'All',
+    tq: '',
+    last: '',
+    lastO: null,
+    F: { q: '', cat: '', max: '', loc: '' }
+  };
+  state.db.products.forEach(function (product) { delete product.ico; });
+
+  function save() {
+    try {
+      localStorage.setItem('abot-db', JSON.stringify(state.db));
+    } catch (error) {
+      console.error('Unable to save ABOT data to local storage.', error);
+    }
+  }
+
+  const prod = function (id) { return state.db.products.find(function (product) { return product.id === id; }); };
+  const tip = function (id) { return state.db.tips.find(function (item) { return item.id === id; }); };
+  const usr = function (id) { return state.db.users.find(function (user) { return user.id === id; }); };
+  const badge = function (value) { return `<span class="bd">${value}</span>`; };
+  const image = function (product) {
+    return product.img ? `<img src="${product.img}" alt="${escapeHtml(product.name)}">` : '';
+  };
+  const notFound = function () {
+    return '<div class="w"><p>Nothing to show here. <a href="#products">Find farm products</a></p></div>';
+  };
+  const table = function (headers, rows) {
+    return `<div class="tw"><table><thead><tr>${headers.map(function (header) { return `<th>${header}</th>`; }).join('')}</tr></thead><tbody>${rows.map(function (row) {
+      return `<tr>${row.map(function (cell) { return `<td>${cell}</td>`; }).join('')}</tr>`;
+    }).join('')}</tbody></table></div>`;
+  };
+  const productCard = function (product) {
+    return `<article class="card"><div class="img">${image(product)}</div><div class="cb">
+      <h3>${escapeHtml(product.name)}</h3><p><b>${formatPeso(product.price)} / kg</b> · ${product.qty} kg available</p>
+      <p class="mu">${product.status === 'sold' ? 'Sold out' : 'In stock'} · ${escapeHtml(product.loc)}</p>
+      <p class="mu">Farmer: ${escapeHtml(product.fname)}<br>${escapeHtml(product.contact)}</p>
+      <a href="#product" onclick="sel=${product.id}">View details &amp; order →</a>
+    </div></article>`;
+  };
+  const nav = [['home', 'Home'], ['about', 'About'], ['tips', 'Farming tips'], ['products', 'Products'], ['contact', 'Contact']];
+  const roleNav = {
+    buyer: [['orders', 'My orders']],
+    farmer: [['sell', 'Sell'], ['manage', 'My products'], ['forders', 'Orders'], ['dash', 'Dashboard']],
+    admin: [['dash', 'Dashboard'], ['users', 'Users'], ['admin', 'Manage']]
+  };
+  const features = [
+    ['Search and filter', 'Find products by category, price range, and location.'],
+    ['Product management', 'Edit, mark as sold out, or delete your listings.'],
+    ['Easy online ordering', 'Pick a quantity and send your request in a few steps.'],
+    ['Orders and history', 'Farmers respond to orders; buyers track every status.'],
+    ['Rate and review', 'Buyers rate farmers after a completed order.'],
+    ['Tips and announcements', 'Easy-to-read guides and updates for farmers.'],
+    ['Dashboards', 'Platform totals for admins and sales summaries for farmers.'],
+    ['User management', 'Admins approve, suspend, or delete accounts.']
+  ];
+
+  function buildGrid() {
+    const query = state.F.q.toLowerCase();
+    const location = state.F.loc.toLowerCase();
+    const products = state.db.products.filter(function (product) {
+      return (!query || (product.name + product.fname).toLowerCase().includes(query)) &&
+        (!state.F.cat || product.cat === state.F.cat) &&
+        (!state.F.max || product.price <= Number(state.F.max)) &&
+        (!location || product.loc.toLowerCase().includes(location));
+    });
+    const count = products.length;
+    return `<p class="mu">${count} product${count === 1 ? '' : 's'} found</p>` +
+      (count ? `<div class="grid">${products.map(productCard).join('')}</div>` : '<p>No products match your search. Try clearing a filter.</p>');
+  }
+
+  function productTable(products, admin) {
+    const rows = products.map(function (product) {
+      const actions = `<button class="lk" onclick="ed=${product.id};rm=null;render()">Edit</button>` +
+        (admin ? '' : `<button class="lk" onclick="A.sold(${product.id})">${product.status === 'sold' ? 'Restock' : 'Sold out'}</button>`) +
+        `<button class="lk" onclick="rm=['p',${product.id}];ed=null;render()">${admin ? 'Remove' : 'Delete'}</button>`;
+      return [`${escapeHtml(product.name)}<br><span class="mu">${escapeHtml(product.fname)}</span>`, formatPeso(product.price) + ' / kg', product.qty + ' kg', product.status === 'sold' ? 'Sold out' : 'In stock', actions];
+    });
+    return table(['Product / Farmer', 'Price', 'Available', 'Status', 'Actions'], rows);
+  }
+
+  function panel() {
+    let content = '';
+    const product = state.ed && prod(state.ed);
+    if (product) {
+      content += `<form data-f="edit" class="fm box"><h2 style="margin-top:0">Edit product</h2>
+        <label>Product name<input name="name" value="${escapeHtml(product.name)}" required></label>
+        <label>Price (₱ per kg)<input name="price" type="number" min="1" value="${product.price}"></label>
+        <label>Available quantity (kg)<input name="qty" type="number" min="0" value="${product.qty}"></label>
+        <label>Availability<select name="avail"><option value="active">In stock</option><option value="sold"${product.status === 'sold' ? ' selected' : ''}>Sold out</option></select></label>
+        <div class="row"><button class="btn">Save changes</button><button type="button" class="btn o" onclick="ed=null;render()">Cancel</button></div>
+      </form>`;
+    }
+    if (state.rm) {
+      const item = ({ p: prod, t: tip, u: usr })[state.rm[0]](state.rm[1]);
+      if (item) {
+        const descriptions = {
+          p: 'The listing will no longer be visible to buyers.',
+          t: 'It will no longer appear on the site.',
+          u: 'This account will be permanently removed.'
+        };
+        content += `<div class="box"><h3>Remove “${escapeHtml(item.name || item.title)}”?</h3><p>${descriptions[state.rm[0]]}</p>
+          <div class="row"><button class="btn" onclick="A.del()">Remove</button><button class="btn o" onclick="rm=null;render()">Keep</button></div></div>`;
+      }
+    }
+    return content;
+  }
+
+  function tipForm() {
+    const item = tip(state.ed2) || {};
+    return `<form data-f="tip" class="fm box"><h3>${item.id ? 'Edit' : 'Add'} ${state.tab === 'g' ? 'guide' : 'announcement'}</h3>
+      <label>Title<input name="title" value="${escapeHtml(item.title || '')}" required></label>
+      ${state.tab === 'g' ? `<label>Topic<select name="topic">${['Planting', 'Crop care'].map(function (topic) {
+        return `<option${item.topic === topic ? ' selected' : ''}>${topic}</option>`;
+      }).join('')}</select></label>` : ''}
+      <label>Text<textarea name="body" rows="4" required>${escapeHtml(item.body || '')}</textarea></label>
+      <div class="row"><button class="btn">${item.id ? 'Save changes' : 'Publish'}</button>
+      ${item.id ? '<button type="button" class="btn o" onclick="ed2=null;render()">Cancel</button>' : ''}</div>
+    </form>`;
+  }
+
+  function header(route) {
+    const links = nav.concat(state.me ? roleNav[state.me.role] : []);
+    const accountLink = state.me
+      ? `<a href="#home" onclick="A.out();return false">Log out (${escapeHtml(state.me.user)})</a>`
+      : '<a class="btn sm" href="#login">Log in</a>';
+    return `<header><div class="w"><a class="logo" href="#home">ABOT</a><nav>${links.map(function (link) {
+      return `<a href="#${link[0]}"${link[0] === route ? ' class="on"' : ''}>${link[1]}</a>`;
+    }).join('')}${accountLink}</nav></div></header>`;
+  }
+
+  const footer = '<footer><div class="w"><span>ABOT · Supporting Filipino farmers</span><a href="#" onclick="scrollTo({top:0,behavior:\'smooth\'});return false">Back to top</a></div></footer>';
+  const pageAccess = {
+    order: ['buyer'],
+    review: ['buyer'],
+    orders: ['buyer'],
+    sell: ['farmer'],
+    manage: ['farmer'],
+    forders: ['farmer'],
+    dash: ['farmer', 'admin'],
+    users: ['admin'],
+    admin: ['admin']
+  };
+  const pages = window.ABOTPages;
+  const context = {
+    s: state,
+    E: escapeHtml,
+    peso: formatPeso,
+    D: formatDate,
+    today: today,
+    V: validPhone,
+    nid: nextId,
+    prod: prod,
+    tip: tip,
+    usr: usr,
+    bd: badge,
+    im: image,
+    nf: notFound,
+    tbl: table,
+    card: productCard,
+    grid: buildGrid,
+    pt: productTable,
+    pnl: panel,
+    tf: tipForm,
+    FT: features
+  };
+
+  function render() {
+    let route = location.hash.slice(1) || 'home';
+    if (!pages[route]) route = 'home';
+    const allowedRoles = pageAccess[route];
+    if (allowedRoles && (!state.me || !allowedRoles.includes(state.me.role))) {
+      state.msg = state.me
+        ? 'That page is for ' + allowedRoles.join(' or ') + ' accounts.'
+        : 'Please log in to continue.';
+      route = state.me ? 'home' : 'login';
+    }
+
+    const message = state.msg;
+    state.msg = '';
+    $('#app').innerHTML = header(route) +
+      (message ? `<div class="w"><p class="ok" role="status">${escapeHtml(message)}</p></div>` : '') +
+      `<main>${pages[route](context)}</main>${footer}`;
+    if (route !== state.last) scrollTo(0, 0);
+    state.last = route;
+  }
+
+  function go(route) {
+    if (location.hash === '#' + route) render();
+    else location.hash = route;
+  }
+
+  function updateOrderTotal(price) {
+    const quantity = Number($('[name="qty"]').value) || 0;
+    $('#sq').textContent = quantity + ' kg';
+    $('#st').textContent = formatPeso(quantity * price);
+  }
+
+  const actions = {
+    out: function () {
+      state.me = null;
+      state.msg = 'You have been logged out.';
+      go('home');
+    },
+    order: function (id) {
+      if (!state.me) {
+        state.msg = 'Please log in as a buyer to order.';
+        return go('login');
+      }
+      if (state.me.role !== 'buyer') {
+        state.msg = 'Only buyer accounts can place orders.';
+        return render();
+      }
+      state.sel = id;
+      go('order');
+    },
+    st: function (id, status) {
+      const order = state.db.orders.find(function (item) { return item.id === id; });
+      const product = prod(order.pid);
+      if (product) {
+        if (status === 'accepted') product.qty = Math.max(0, product.qty - order.qty);
+        if (status === 'cancelled' && order.status === 'accepted') product.qty += order.qty;
+      }
+      order.status = status;
+      save();
+      render();
+    },
+    sold: function (id) {
+      const product = prod(id);
+      product.status = product.status === 'sold' ? 'active' : 'sold';
+      save();
+      render();
+    },
+    us: function (id, status) {
+      usr(id).status = status;
+      save();
+      render();
+    },
+    del: function () {
+      const key = state.rm[0];
+      const id = state.rm[1];
+      const collection = { p: 'products', t: 'tips', u: 'users' }[key];
+      state.db[collection] = state.db[collection].filter(function (item) { return item.id !== id; });
+      state.rm = null;
+      save();
+      state.msg = 'Removed.';
+      render();
+    }
+  };
+
+  const handlers = {
+    tq: function (data) {
+      state.tq = data.q.trim();
+      render();
+    },
+    login: function (data) {
+      const user = state.db.users.find(function (item) {
+        return item.user === data.user.trim() && item.pass === data.pass;
+      });
+      const error = $('#er');
+      if (!user) return error.textContent = 'Incorrect username or password. Please try again.';
+      if (user.status !== 'active') {
+        return error.textContent = user.status === 'pending'
+          ? 'Your account is waiting for admin approval.'
+          : 'This account is suspended.';
+      }
+      state.me = user;
+      go({ buyer: 'products', farmer: 'sell', admin: 'dash' }[user.role]);
+    },
+    signup: function (data) {
+      const showError = function (message) { $('#er').textContent = message; };
+      if (!data.name.trim() || !data.user.trim()) return showError('Enter your full name and a username.');
+      if (!validPhone(data.phone)) return showError('Enter a valid contact number, for example 0917 123 4567.');
+      if (data.pass.length < 6) return showError('Use a password with at least 6 characters.');
+      if (state.db.users.some(function (user) { return user.user.toLowerCase() === data.user.trim().toLowerCase(); })) {
+        return showError('That username is already taken. Choose another.');
+      }
+      state.db.users.push({
+        id: nextId(state.db.users),
+        name: data.name.trim(),
+        phone: data.phone.trim(),
+        email: data.email,
+        user: data.user.trim(),
+        pass: data.pass,
+        role: data.role,
+        status: 'pending'
+      });
+      save();
+      state.msg = 'Account created. An administrator must approve it before you can log in.';
+      go('login');
+    },
+    order: function (data) {
+      const product = prod(state.sel);
+      const error = $('#er');
+      const quantity = Number(data.qty);
+      if (!(quantity >= 1 && quantity <= product.qty)) {
+        return error.textContent = 'Enter a quantity from 1 to ' + product.qty + ' kg.';
+      }
+      if (!data.bname.trim() || !validPhone(data.phone)) {
+        return error.textContent = 'Enter your name and a valid contact number.';
+      }
+      state.db.orders.push(state.lastO = {
+        id: nextId(state.db.orders),
+        pid: product.id,
+        pname: product.name,
+        price: product.price,
+        qty: quantity,
+        bid: state.me.id,
+        bname: data.bname.trim(),
+        phone: data.phone.trim(),
+        date: today(),
+        status: 'pending'
+      });
+      save();
+      render();
+    },
+    review: function (data) {
+      const order = state.db.orders.find(function (item) { return item.id === state.sel; });
+      order.rating = Number(data.rating);
+      order.comment = data.comment;
+      save();
+      state.msg = 'Thanks for your review.';
+      go('orders');
+    },
+    sell: async function (data) {
+      const error = $('#er');
+      if (!data.name.trim() || !(Number(data.price) > 0) || data.qty === '' || !validPhone(data.contact)) {
+        return error.textContent = 'Enter a product name, price, available quantity, and a valid contact number.';
+      }
+      let imageData = '';
+      const file = data.img;
+      if (file && file.size) {
+        if (file.size > 5e5) return error.textContent = 'Image is too large. Use one under 500 KB.';
+        imageData = await new Promise(function (resolve, reject) {
+          const reader = new FileReader();
+          reader.onload = function () { resolve(reader.result); };
+          reader.onerror = function () { reject(reader.error); };
+          reader.readAsDataURL(file);
+        });
+      }
+      state.db.products.push({
+        id: nextId(state.db.products),
+        name: data.name.trim(),
+        desc: data.desc.trim(),
+        cat: data.cat,
+        loc: data.loc.trim() || 'Philippines',
+        price: Number(data.price),
+        qty: Number(data.qty),
+        img: imageData,
+        fid: state.me.id,
+        fname: data.fname.trim() || state.me.name,
+        contact: data.contact.trim(),
+        status: data.avail === 'sold' ? 'sold' : 'active'
+      });
+      save();
+      state.msg = 'Your product listing is now available for buyers to view.';
+      go('manage');
+    },
+    edit: function (data) {
+      const product = prod(state.ed);
+      if (!product) return;
+      Object.assign(product, {
+        name: data.name.trim(),
+        price: Number(data.price),
+        qty: Number(data.qty),
+        status: data.avail
+      });
+      state.ed = null;
+      save();
+      state.msg = 'Changes saved. Updates appear in the product directory.';
+      render();
+    },
+    tip: function (data) {
+      const item = tip(state.ed2);
+      if (item) {
+        item.title = data.title;
+        item.body = data.body;
+        if (data.topic) item.topic = data.topic;
+        item.date = today();
+      } else {
+        state.db.tips.push({
+          id: nextId(state.db.tips),
+          type: state.tab,
+          title: data.title,
+          body: data.body,
+          topic: data.topic || '',
+          date: today()
+        });
+      }
+      state.ed2 = null;
+      save();
+      state.msg = 'Saved.';
+      render();
+    }
+  };
+
+  Object.keys(state).filter(function (key) {
+    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'F'].includes(key);
+  }).forEach(function (key) {
+    Object.defineProperty(window, key, {
+      configurable: true,
+      get: function () { return state[key]; },
+      set: function (value) { state[key] = value; }
+    });
+  });
+  window.A = actions;
+  window.G = function () {
+    const grid = $('#grid');
+    if (grid) grid.innerHTML = buildGrid();
+  };
+  window.T = updateOrderTotal;
+  window.render = render;
+  window.go = go;
+
+  document.addEventListener('submit', function (event) {
+    const form = event.target;
+    if (!form.dataset.f) return;
+    event.preventDefault();
+    const handler = handlers[form.dataset.f];
+    if (!handler) throw new Error('Unknown form handler: ' + form.dataset.f);
+    handler(Object.fromEntries(new FormData(form)), form);
+  });
+  window.addEventListener('hashchange', render);
+  render();
+})();
