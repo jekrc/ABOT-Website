@@ -6,7 +6,8 @@
       ['Pedro Reyes', 'pedro'],
       ['Ana Garcia', 'ana'],
       ['Jose Ramos', 'jose'],
-      ['Lina Cruz', 'lina']
+      ['Lina Cruz', 'lina'],
+      ['Ramon Villanueva', 'ramon']
     ];
     const users = [{
       id: 1,
@@ -41,12 +42,13 @@
     });
 
     const products = [
-      ['Fresh tomatoes', 'Vegetables', 60, 120, 'Batangas', 'Freshly harvested local tomatoes, great for cooking and available in bulk.'],
-      ['Eggplant', 'Vegetables', 70, 80, 'Pangasinan', 'Firm, glossy eggplant picked fresh from the field.'],
-      ['White rice', 'Grains', 50, 500, 'Nueva Ecija', 'Locally grown rice from Filipino farms at fair prices.'],
-      ['Squash', 'Vegetables', 45, 90, 'Bulacan', 'Sweet, hearty kalabasa harvested this week.'],
-      ['String beans', 'Vegetables', 80, 60, 'Laguna', 'Tender sitaw, picked fresh and ready for pickup.'],
-      ['Sweet corn', 'Vegetables', 55, 100, 'Tarlac', 'Sweet corn, freshly picked and sold by the kilogram.']
+      ['Fresh Tomatoes', 'Vegetables', 35, 120, 'Batangas', 'Freshly harvested local tomatoes, great for cooking and available in bulk.', 'kg', 'kilogram', 'assets/images/product-tomatoes.png'],
+      ['Carabao Mangoes', 'Fruits', 75, 90, 'Guimaras', 'Sweet, golden Guimaras carabao mangoes harvested at peak ripeness.', 'kg', 'kilogram', 'assets/images/product-mangoes.png'],
+      ['Premium Rice', 'Grains', 1200, 40, 'Nueva Ecija', 'Locally grown rice from Filipino farms at fair prices.', 'sack', 'sack', 'assets/images/product-rice.png'],
+      ['Sweet Potatoes', 'Root Crops', 45, 100, 'Benguet', 'Naturally sweet highland kamote freshly dug from Benguet farms.', 'kg', 'kilogram', 'assets/images/product-sweet-potatoes.png'],
+      ['Cow Milk', 'Dairy', 75, 60, 'Laguna', 'Fresh farmstead cow milk bottled daily in Laguna.', 'bottle', 'bottle', 'assets/images/product-cow-milk.png'],
+      ['Red Onions', 'Others', 60, 80, 'Ilocos Norte', 'Crisp, aromatic red onions freshly cured and ready for delivery.', 'kg', 'kilogram', 'assets/images/product-red-onions.png'],
+      ['Eggplant', 'Vegetables', 35, 80, 'Pangasinan', 'Firm, glossy eggplant picked fresh from the field.', 'kg', 'kilogram', 'assets/images/product-eggplant.png']
     ].map(function (product, index) {
       return {
         id: index + 1,
@@ -56,6 +58,9 @@
         qty: product[3],
         loc: product[4],
         desc: product[5],
+        unit: product[6],
+        unitLabel: product[7],
+        img: product[8],
         fid: index + 2,
         fname: users[index + 1].name,
         contact: users[index + 1].phone,

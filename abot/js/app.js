@@ -36,6 +36,10 @@
     tq: '',
     last: '',
     lastO: null,
+    lang: 'en',
+    homeCat: 'All Products',
+    signupRole: 'farmer',
+    contactMsg: '',
     F: { q: '', cat: '', max: '', loc: '' }
   };
   state.db.products.forEach(function (product) { delete product.ico; });
@@ -64,8 +68,9 @@
     }).join('')}</tbody></table></div>`;
   };
   const productCard = function (product) {
+    const unit = product.unit || 'kg';
     return `<article class="card"><div class="img">${image(product)}</div><div class="cb">
-      <h3>${escapeHtml(product.name)}</h3><p><b>${formatPeso(product.price)} / kg</b> · ${product.qty} kg available</p>
+      <h3>${escapeHtml(product.name)}</h3><p><b>${formatPeso(product.price)} / ${escapeHtml(unit)}</b> · ${product.qty} ${escapeHtml(unit)} available</p>
       <p class="mu">${product.status === 'sold' ? 'Sold out' : 'In stock'} · ${escapeHtml(product.loc)}</p>
       <p class="mu">Farmer: ${escapeHtml(product.fname)}<br>${escapeHtml(product.contact)}</p>
       <a href="#product" onclick="sel=${product.id}">View details &amp; order →</a>
@@ -211,9 +216,18 @@
 
     const message = state.msg;
     state.msg = '';
-    $('#app').innerHTML = header(route) +
-      (message ? `<div class="w"><p class="ok" role="status">${escapeHtml(message)}</p></div>` : '') +
-      `<main>${pages[route](context)}</main>${footer}`;
+    const isLanding = route === 'home';
+    const isSignup = route === 'signup';
+    document.body.classList.toggle('is-landing', isLanding);
+    document.body.classList.toggle('is-signup', isSignup);
+    if (isLanding || isSignup) {
+      $('#app').innerHTML = (message ? `<div class="lp-toast" role="status">${escapeHtml(message)}</div>` : '') +
+        `<main class="${isLanding ? 'lp-main' : 'su-main'}">${pages[route](context)}</main>`;
+    } else {
+      $('#app').innerHTML = header(route) +
+        (message ? `<div class="w"><p class="ok" role="status">${escapeHtml(message)}</p></div>` : '') +
+        `<main>${pages[route](context)}</main>${footer}`;
+    }
     if (route !== state.last) scrollTo(0, 0);
     state.last = route;
   }
@@ -424,11 +438,28 @@
       save();
       state.msg = 'Saved.';
       render();
+    },
+    contact: function (data, form) {
+      const name = String(data.name || '').trim();
+      const email = String(data.email || '').trim();
+      const body = String(data.message || '').trim();
+      const err = $('#lp-contact-err');
+      if (!name || !email || !body) {
+        if (err) err.textContent = state.lang === 'fil'
+          ? 'Pakipunan ang iyong pangalan, email, at mensahe.'
+          : 'Please enter your name, email address, and message.';
+        return;
+      }
+      state.contactMsg = state.lang === 'fil'
+        ? 'Salamat, ' + name + '! Natanggap na namin ang iyong mensahe.'
+        : 'Thank you, ' + name + '! Your message has been sent.';
+      form.reset();
+      render();
     }
   };
 
   Object.keys(state).filter(function (key) {
-    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'F'].includes(key);
+    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'F'].includes(key);
   }).forEach(function (key) {
     Object.defineProperty(window, key, {
       configurable: true,
