@@ -4,6 +4,9 @@
   window.ABOTSignup = {
     selectRole: function (role) {
       window.signupRole = role;
+      if (location.hash === '#signup-buyer' || location.hash === '#signup-farmer') {
+        history.replaceState(null, '', role === 'buyer' ? '#signup-buyer' : '#signup-farmer');
+      }
       const cards = document.querySelectorAll('.su-role-card');
       cards.forEach(function (card) {
         const isSelected = card.dataset.role === role;

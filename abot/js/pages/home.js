@@ -236,7 +236,7 @@
     },
     joinAs: function (role) {
       window.signupRole = role;
-      window.go('signup');
+      window.go(role === 'buyer' ? 'signup-buyer' : 'signup-farmer');
     }
   };
 
