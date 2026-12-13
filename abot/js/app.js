@@ -205,6 +205,13 @@
 
   function render() {
     let route = location.hash.slice(1) || 'home';
+    if (route === 'signup-buyer') {
+      state.signupRole = 'buyer';
+      route = 'signup';
+    } else if (route === 'signup-farmer') {
+      state.signupRole = 'farmer';
+      route = 'signup';
+    }
     if (!pages[route]) route = 'home';
     const allowedRoles = pageAccess[route];
     if (allowedRoles && (!state.me || !allowedRoles.includes(state.me.role))) {
@@ -218,11 +225,14 @@
     state.msg = '';
     const isLanding = route === 'home';
     const isSignup = route === 'signup';
+    const isLogin = route === 'login';
     document.body.classList.toggle('is-landing', isLanding);
     document.body.classList.toggle('is-signup', isSignup);
-    if (isLanding || isSignup) {
+    document.body.classList.toggle('is-login', isLogin);
+    if (isLanding || isSignup || isLogin) {
+      const mainClass = isLanding ? 'lp-main' : (isSignup ? 'su-main' : 'li-main');
       $('#app').innerHTML = (message ? `<div class="lp-toast" role="status">${escapeHtml(message)}</div>` : '') +
-        `<main class="${isLanding ? 'lp-main' : 'su-main'}">${pages[route](context)}</main>`;
+        `<main class="${mainClass}">${pages[route](context)}</main>`;
     } else {
       $('#app').innerHTML = header(route) +
         (message ? `<div class="w"><p class="ok" role="status">${escapeHtml(message)}</p></div>` : '') +
@@ -301,16 +311,23 @@
       render();
     },
     login: function (data) {
+      const ident = String(data.user || '').trim().toLowerCase();
       const user = state.db.users.find(function (item) {
-        return item.user === data.user.trim() && item.pass === data.pass;
+        const matchesUser = item.user && item.user.toLowerCase() === ident;
+        const matchesEmail = item.email && item.email.toLowerCase() === ident;
+        return (matchesUser || matchesEmail) && item.pass === data.pass;
       });
       const error = $('#er');
-      if (!user) return error.textContent = 'Incorrect username or password. Please try again.';
+      if (!user) return error.textContent = 'Incorrect email/username or password. Please try again.';
       if (user.status !== 'active') {
         return error.textContent = user.status === 'pending'
           ? 'Your account is waiting for admin approval.'
           : 'This account is suspended.';
       }
+      try {
+        if (data.remember) localStorage.setItem('abot-remember', data.user.trim());
+        else localStorage.removeItem('abot-remember');
+      } catch (e) {}
       state.me = user;
       go({ buyer: 'products', farmer: 'sell', admin: 'dash' }[user.role]);
     },
