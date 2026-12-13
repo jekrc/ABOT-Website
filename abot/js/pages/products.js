@@ -1,17 +1,53 @@
 (function () {
   window.ABOTPages = window.ABOTPages || {};
   window.ABOTPages.products = function (c) {
-    const { s, E, grid } = c;
-    return `<div class="w"><h1>Fresh from the farm</h1>
-      <p class="lead">Browse local harvests, compare prices, and connect directly with farmers.</p>
-      <div class="filters">
-        <input placeholder="Search by product or farmer name" value="${E(s.F.q)}" oninput="F.q=this.value;G()" aria-label="Search">
-        <select onchange="F.cat=this.value;G()" aria-label="Category"><option value="">Category: All</option>${['Vegetables', 'Fruits', 'Grains', 'Root Crops', 'Dairy', 'Others'].map(function (category) {
-          return `<option${s.F.cat === category ? ' selected' : ''}>${category}</option>`;
-        }).join('')}</select>
-        <input type="number" min="0" placeholder="Max price ₱/kg" value="${s.F.max}" oninput="F.max=this.value;G()" aria-label="Max price">
-        <input placeholder="Location" value="${E(s.F.loc)}" oninput="F.loc=this.value;G()" aria-label="Location">
-        <button class="btn o" onclick="F={q:'',cat:'',max:'',loc:''};render()">Clear filters</button>
-      </div><div id="grid">${grid()}</div></div>`;
+    const { s, E, peso } = c;
+    const query = String(s.F.q || '').toLowerCase();
+    const location = String(s.F.loc || '').toLowerCase();
+    let products = s.db.products.filter(function (product) {
+      return product.status === 'active' &&
+        (!query || (product.name + product.fname).toLowerCase().includes(query)) &&
+        (!s.F.cat || product.cat === s.F.cat) &&
+        (!s.F.max || product.price <= Number(s.F.max)) &&
+        (!location || product.loc.toLowerCase().includes(location));
+    });
+    if (s.F.sort === 'price-low') products.sort(function (a, b) { return a.price - b.price; });
+    if (s.F.sort === 'price-high') products.sort(function (a, b) { return b.price - a.price; });
+
+    const cards = products.map(function (product) {
+      return `<article class="figma-market-card">
+        <a class="figma-market-card-image" href="#product" onclick="sel=${product.id}">
+          ${product.img ? `<img src="${E(product.img)}" alt="${E(product.name)}">` : ''}
+        </a>
+        <div class="figma-market-card-body">
+          <span class="figma-market-card-category">${E(product.cat)}</span>
+          <h3>${E(product.name)}</h3>
+          <p>${E(product.loc)} · Sold per ${E(product.unitLabel || 'kilogram')}</p>
+          <div class="figma-market-card-footer">
+            <strong>${peso(product.price)}/${E(product.unit || 'kg')}</strong>
+            <a href="#product" onclick="sel=${product.id}">View details</a>
+          </div>
+        </div>
+      </article>`;
+    }).join('');
+
+    return `<div class="figma-market">
+      <div class="figma-market-heading"><p>MARKET</p><h1>Fresh from local farms</h1></div>
+      <div class="figma-market-toolbar">
+        <input aria-label="Search products" placeholder="Search products or farmers" value="${E(s.F.q)}" oninput="F.q=this.value;render()">
+        <select aria-label="Category" onchange="F.cat=this.value;render()">
+          <option value="">All categories</option>${['Vegetables', 'Fruits', 'Grains', 'Root Crops', 'Dairy', 'Others'].map(function (category) {
+            return `<option${s.F.cat === category ? ' selected' : ''}>${category}</option>`;
+          }).join('')}
+        </select>
+        <select aria-label="Sort" onchange="F.sort=this.value;render()">
+          <option value="featured"${s.F.sort !== 'price-low' && s.F.sort !== 'price-high' ? ' selected' : ''}>Featured</option>
+          <option value="price-low"${s.F.sort === 'price-low' ? ' selected' : ''}>Price: low to high</option>
+          <option value="price-high"${s.F.sort === 'price-high' ? ' selected' : ''}>Price: high to low</option>
+        </select>
+      </div>
+      ${products.length ? `<div class="figma-market-grid">${cards}</div>` : '<div class="figma-market-empty">No products match your filters.</div>'}
+      <button type="button" class="figma-market-clear" onclick="F={q:'',cat:'',max:'',loc:'',sort:'featured'};render()">Clear filters</button>
+    </div>`;
   };
 })();
