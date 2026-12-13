@@ -15,10 +15,37 @@
   const loadData = function () {
     try {
       const saved = localStorage.getItem('abot-db');
-      return saved ? JSON.parse(saved) : window.ABOTData.seed();
+      const seed = window.ABOTData.seed();
+      if (!saved) return seed;
+      const data = JSON.parse(saved);
+      const defaultsByName = {};
+      seed.products.forEach(function (product) {
+        defaultsByName[product.name.toLowerCase()] = product;
+      });
+      if (Array.isArray(data.products)) {
+        data.products = data.products.map(function (product) {
+          const defaults = defaultsByName[String(product.name || '').toLowerCase()];
+          if (!defaults) return product;
+          return Object.assign({}, product, {
+            img: product.img || defaults.img,
+            unit: product.unit || defaults.unit,
+            unitLabel: product.unitLabel || defaults.unitLabel
+          });
+        });
+      }
+      return data;
     } catch (error) {
       console.error('Unable to load ABOT data from local storage; starting with seed data.', error);
       return window.ABOTData.seed();
+    }
+  };
+  const loadCart = function () {
+    try {
+      const saved = localStorage.getItem('abot-cart');
+      return saved ? JSON.parse(saved) : [];
+    } catch (error) {
+      console.error('Unable to load ABOT cart from local storage.', error);
+      return [];
     }
   };
 
@@ -40,6 +67,8 @@
     homeCat: 'All Products',
     signupRole: 'farmer',
     contactMsg: '',
+    cart: loadCart(),
+    orderFilter: 'all',
     F: { q: '', cat: '', max: '', loc: '' }
   };
   state.db.products.forEach(function (product) { delete product.ico; });
@@ -49,6 +78,15 @@
       localStorage.setItem('abot-db', JSON.stringify(state.db));
     } catch (error) {
       console.error('Unable to save ABOT data to local storage.', error);
+    }
+
+  }
+
+  function saveCart() {
+    try {
+      localStorage.setItem('abot-cart', JSON.stringify(state.cart));
+    } catch (error) {
+      console.error('Unable to save ABOT cart to local storage.', error);
     }
   }
 
@@ -158,16 +196,30 @@
   }
 
   function header(route) {
-    const links = nav.concat(state.me ? roleNav[state.me.role] : []);
+    const links = [
+      ['home', 'Home'],
+      ['products', 'Market'],
+      ['tips', 'Farming Tips'],
+      ['orders', 'My Orders']
+    ];
     const accountLink = state.me
-      ? `<a href="#home" onclick="A.out();return false">Log out (${escapeHtml(state.me.user)})</a>`
-      : '<a class="btn sm" href="#login">Log in</a>';
-    return `<header><div class="w"><a class="logo" href="#home">ABOT</a><nav>${links.map(function (link) {
-      return `<a href="#${link[0]}"${link[0] === route ? ' class="on"' : ''}>${link[1]}</a>`;
-    }).join('')}${accountLink}</nav></div></header>`;
+      ? `<div class="figma-header-account"><span>${escapeHtml(state.me.user)}</span><button type="button" onclick="A.out()">Log out</button></div>`
+      : '<a class="figma-header-auth" href="#login">Log In / Sign up</a>';
+    return `<header class="figma-header"><div class="figma-header-inner">
+      <a class="figma-header-logo" href="#landing" aria-label="ABOT Landing Page"><img src="assets/images/abot-logo.png" alt="ABOT"></a>
+      <nav class="figma-header-nav" aria-label="Main navigation">${links.map(function (link) {
+        return `<a href="#${link[0]}"${link[0] === route ? ' class="is-active"' : ''}>${link[1]}</a>`;
+      }).join('')}</nav>
+      ${accountLink}
+    </div></header>`;
   }
 
-  const footer = '<footer><div class="w"><span>ABOT · Supporting Filipino farmers</span><a href="#" onclick="scrollTo({top:0,behavior:\'smooth\'});return false">Back to top</a></div></footer>';
+  const footer = `<footer class="figma-footer"><div class="figma-footer-inner">
+    <div><img src="assets/images/abot-logo.png" alt="ABOT"><p>Connecting Filipino farmers and communities.</p></div>
+    <div class="figma-footer-links"><a href="#home">Home</a><a href="#products">Market</a><a href="#tips">Farming Tips</a><a href="#orders">My Orders</a></div>
+    <div class="figma-footer-social"><a href="#home" aria-label="Facebook"><img src="assets/images/social-facebook.png" alt=""></a><a href="#home" aria-label="YouTube"><img src="assets/images/social-youtube.png" alt=""></a><a href="#home" aria-label="WhatsApp"><img src="assets/images/social-whatsapp.png" alt=""></a><a href="#home" aria-label="LinkedIn"><img src="assets/images/social-linkedin.png" alt=""></a></div>
+    <p class="figma-footer-copy">Copyright © 2026 ABOT | All Rights Reserved.</p>
+  </div></footer>`;
   const pageAccess = {
     order: ['buyer'],
     review: ['buyer'],
@@ -223,7 +275,7 @@
 
     const message = state.msg;
     state.msg = '';
-    const isLanding = route === 'home';
+    const isLanding = route === 'landing';
     const isSignup = route === 'signup';
     const isLogin = route === 'login';
     document.body.classList.toggle('is-landing', isLanding);
@@ -247,17 +299,19 @@
     else location.hash = route;
   }
 
-  function updateOrderTotal(price) {
+  function updateOrderTotal(price, unit) {
     const quantity = Number($('[name="qty"]').value) || 0;
-    $('#sq').textContent = quantity + ' kg';
+    $('#sq').textContent = quantity + ' ' + (unit || 'kg');
     $('#st').textContent = formatPeso(quantity * price);
+    const checkoutTotal = $('#checkout-total');
+    if (checkoutTotal) checkoutTotal.textContent = formatPeso(quantity * price);
   }
 
   const actions = {
     out: function () {
       state.me = null;
       state.msg = 'You have been logged out.';
-      go('home');
+      go('landing');
     },
     order: function (id) {
       if (!state.me) {
@@ -270,6 +324,16 @@
       }
       state.sel = id;
       go('order');
+    },
+    addToCart: function (id) {
+      const product = prod(id);
+      if (!product) return;
+      const item = state.cart.find(function (cartItem) { return cartItem.id === id; });
+      if (item) item.qty += 1;
+      else state.cart.push({ id: id, qty: 1 });
+      saveCart();
+      state.msg = product.name + ' was added to your cart.';
+      render();
     },
     st: function (id, status) {
       const order = state.db.orders.find(function (item) { return item.id === id; });
@@ -329,7 +393,7 @@
         else localStorage.removeItem('abot-remember');
       } catch (e) {}
       state.me = user;
-      go({ buyer: 'products', farmer: 'sell', admin: 'dash' }[user.role]);
+      go({ buyer: 'home', farmer: 'sell', admin: 'dash' }[user.role]);
     },
     signup: function (data) {
       const showError = function (message) { $('#er').textContent = message; };
@@ -363,6 +427,9 @@
       if (!data.bname.trim() || !validPhone(data.phone)) {
         return error.textContent = 'Enter your name and a valid contact number.';
       }
+      if (!data.address.trim() || !data.city.trim()) {
+        return error.textContent = 'Enter your street address and city or province.';
+      }
       state.db.orders.push(state.lastO = {
         id: nextId(state.db.orders),
         pid: product.id,
@@ -372,6 +439,11 @@
         bid: state.me.id,
         bname: data.bname.trim(),
         phone: data.phone.trim(),
+        address: data.address.trim(),
+        city: data.city.trim(),
+        postal: data.postal.trim(),
+        payment: data.payment,
+        unit: product.unit || 'kg',
         date: today(),
         status: 'pending'
       });
@@ -476,7 +548,7 @@
   };
 
   Object.keys(state).filter(function (key) {
-    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'F'].includes(key);
+    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'orderFilter', 'F'].includes(key);
   }).forEach(function (key) {
     Object.defineProperty(window, key, {
       configurable: true,
