@@ -2,32 +2,70 @@
   window.ABOTPages = window.ABOTPages || {};
 
   const categories = [
-    ['Vegetables', 'assets/images/icon-grow.png'],
-    ['Fruits', 'assets/images/feature-market-prices.png'],
-    ['Grains', 'assets/images/feature-farming-guides.png'],
-    ['Root Crops', 'assets/images/icon-farmer.png'],
-    ['Dairy', 'assets/images/icon-cart.png'],
-    ['Others', 'assets/images/icon-location.png']
+    ['Vegetables', 'assets/images/category-vegetables.png'],
+    ['Fruits', 'assets/images/category-fruits.png'],
+    ['Grains', 'assets/images/category-grains.png'],
+    ['Root Crops', 'assets/images/category-root-crops.png'],
+    ['Dairy', 'assets/images/category-dairy.png'],
+    ['Others', 'assets/images/category-others.png']
+  ];
+
+  const heroFeatures = [
+    {
+      icon: 'assets/images/feature-fresh.svg',
+      title: 'Fresh Harvests',
+      body: 'Picked at peak freshness from local farms.'
+    },
+    {
+      icon: 'assets/images/feature-prices.svg',
+      title: 'Fair Prices',
+      body: 'Fair deals for farmers and buyers.'
+    },
+    {
+      icon: 'assets/images/feature-delivery.svg',
+      title: 'Convenient Delivery',
+      body: 'Fresh produce delivered to your doorstep.'
+    }
+  ];
+
+  const tips = [
+    {
+      label: 'Planting',
+      title: "A Beginner's Guide to Starting Your Own Farm",
+      body: 'Learn how to prepare your soil, choose seeds, and care for your plants to build a healthy and productive farm.',
+      image: 'assets/images/tip-planting.png'
+    },
+    {
+      label: 'Crop Care',
+      title: 'How to Keep Your Crops Healthy',
+      body: 'Discover proper watering, fertilizing, and pest control tips to keep your crops thriving.',
+      image: 'assets/images/tip-crop-care.png'
+    },
+    {
+      label: "Buyer's Guide",
+      title: "From Farm to Home: A Buyer's Guide",
+      body: 'Explore how local farms and fresh crops make their way from farms to your table.',
+      image: 'assets/images/tip-buyer-guide.png'
+    }
   ];
 
   window.ABOTPages.home = function (c) {
     const { s, E, peso, prod } = c;
     const products = s.db.products.filter(function (product) { return product.status === 'active'; });
-    const featured = products.slice(0, 7);
-    const tips = s.db.tips.filter(function (item) { return item.type === 'g'; }).slice(0, 3);
+    const featured = products.slice(0, 8);
 
     const productCards = featured.map(function (product) {
       return `<article class="figma-product-card">
         <a class="figma-product-image" href="#product" onclick="sel=${product.id}">
           ${product.img ? `<img src="${E(product.img)}" alt="${E(product.name)}">` : ''}
+          <span class="figma-product-tag">${E(product.cat)}</span>
         </a>
         <div class="figma-product-card-body">
-          <span class="figma-product-category">${E(product.cat)}</span>
           <h3>${E(product.name)}</h3>
-          <p>${E(product.loc)} · Sold per ${E(product.unitLabel || 'kilogram')}</p>
+          <p><img src="assets/images/icon-pin.svg" alt="" width="12" height="14"> ${E(product.loc)} · Sold per ${E(product.unitLabel || 'kilogram')}</p>
           <div class="figma-product-card-footer">
             <strong>${peso(product.price)}/${E(product.unit || 'kg')}</strong>
-            <a href="#product" onclick="sel=${product.id}">View details</a>
+            <button type="button" onclick="A.addToCart(${product.id})"><span aria-hidden="true">🛒</span> Add to Cart</button>
           </div>
         </div>
       </article>`;
@@ -40,52 +78,65 @@
       </button>`;
     }).join('');
 
-    const tipCards = tips.map(function (tipItem, index) {
-      const images = ['assets/images/kaboo-bg.png', 'assets/images/feature-farming-guides.png', 'assets/images/feature-community.png'];
+    const sidebarLinks = [['All Products', '']].concat(categories.map(function (category) {
+      return [category[0], category[1]];
+    })).map(function (category) {
+      return `<button type="button" class="figma-side-link" onclick="F.cat='${category[0] === 'All Products' ? '' : category[0]}';go('products')">
+        ${category[1] ? `<img src="${category[1]}" alt="">` : ''}
+        <span>${category[0]}</span>
+      </button>`;
+    }).join('');
+
+    const heroFeatureCards = heroFeatures.map(function (feature) {
+      return `<article class="figma-hero-feature">
+        <img class="figma-hero-feature-icon" src="${feature.icon}" alt="" width="38" height="38">
+        <p><strong>${feature.title}</strong><span>${feature.body}</span></p>
+      </article>`;
+    }).join('');
+
+    const tipCards = tips.map(function (tipItem) {
       return `<article class="figma-tip-card">
-        <img src="${images[index % images.length]}" alt="">
-        <div><span>${E(tipItem.topic || 'Farming guide')}</span><h3>${E(tipItem.title)}</h3><p>${E(tipItem.body.slice(0, 110))}${tipItem.body.length > 110 ? '...' : ''}</p><a href="#tips" onclick="tipSel=${tipItem.id}">Read guide →</a></div>
+        <div class="figma-tip-image"><img src="${tipItem.image}" alt=""><span>${E(tipItem.label)}</span></div>
+        <div class="figma-tip-card-body"><h3>${E(tipItem.title)}</h3><p>${E(tipItem.body)}</p><a href="#tips">Read more →</a></div>
       </article>`;
     }).join('');
 
     return `<div class="figma-page figma-home-page">
       <section class="figma-home-hero">
-        <img class="figma-home-hero-bg" src="assets/images/hero-bg.png" alt="">
+        <img class="figma-home-hero-photo" src="assets/images/figma-home-hero.png?v=20261220" alt="Fresh vegetables in a woven basket">
         <div class="figma-home-hero-copy">
-          <p>GROWING WITH FILIPINO FARMERS</p>
-          <h1>Fresh from the<br>Hands that Grow</h1>
-          <span>Discover fresh local produce, connect with farmers, and find resources to help Filipino agriculture grow.</span>
-          <div><a class="figma-btn figma-btn-primary" href="#products">Explore Marketplace</a><a class="figma-btn figma-btn-outline" href="#signup">Join ABOT</a></div>
+          <p>Fresh from Local Farmers</p>
+          <h1>Fresh from the<br>Hands that Grow!</h1>
+          <span>Discover quality crops freshly harvested by local farmers. Buy directly, enjoy fair prices, and bring home the goodness of every harvest.</span>
+          <div><a class="figma-btn figma-btn-primary" href="#products">Explore Marketplace</a></div>
         </div>
-        <img class="figma-home-hero-mascot" src="assets/images/hero-kaboo.png" alt="Kaboo the ABOT carabao mascot">
+        <div class="figma-hero-features">${heroFeatureCards}</div>
       </section>
 
       <section class="figma-section figma-category-section">
-        <div class="figma-section-heading"><p>SHOP BY CATEGORY</p><h2>Find what you need</h2></div>
+        <div class="figma-section-heading"><h2>Shop By Categories</h2></div>
         <div class="figma-category-list">${categoryList}</div>
       </section>
 
       <section class="figma-section figma-fresh-section">
-        <div class="figma-section-heading"><p>PRODUCTS</p><h2>Fresh from local farms</h2><span>Discover a variety of fresh agricultural products from local farmers.</span></div>
+        <div class="figma-section-heading figma-section-heading-row"><h2>Today's Fresh Picks</h2><a href="#products">Show all →</a></div>
         <div class="figma-product-grid">${productCards}</div>
-        <a class="figma-view-all" href="#products">View all products →</a>
       </section>
 
-      <section class="figma-section figma-seasonal-section">
-        <div class="figma-seasonal-card figma-seasonal-primary">
-          <img src="assets/images/kaboo-bg.png" alt="">
-          <div><span>SEASONAL FINDS</span><h2>Discover fresh produce in season</h2><p>Enjoy the best local harvests while they are fresh and abundant.</p><a href="#products">Browse seasonal produce →</a></div>
+      <section class="figma-section figma-promo-section">
+        <div class="figma-promo-card figma-promo-support">
+          <img src="assets/images/promo-support-local.png" alt="">
+          <div><span>ABOT Highlights</span><h2>Support Local,<br>Shop Local!</h2><p>Discover what's new at ABOT.</p></div>
         </div>
-        <div class="figma-seasonal-card figma-seasonal-secondary">
-          <img src="assets/images/cta-leaf-watermark.png" alt="">
-          <div><span>SUPPORT LOCAL</span><h2>Grow with Filipino farmers</h2><p>Every purchase connects you directly with the people who grow your food.</p><a href="#signup">Join the community →</a></div>
+        <div class="figma-promo-card figma-promo-seasonal">
+          <img src="assets/images/promo-seasonal.png" alt="">
+          <div><span>Seasonal Finds</span><h2>Discover What's<br>in Season!</h2><p>Enjoy the best crops of the season!</p></div>
         </div>
       </section>
 
       <section class="figma-section figma-tips-section">
-        <div class="figma-section-heading"><p>FARMING GUIDES</p><h2>Learn from the field</h2><span>Practical tips for planting, crop care, harvest, and selling.</span></div>
+        <div class="figma-section-heading figma-section-heading-row"><h2>Browse Farming Tips</h2><a href="#tips">Explore more →</a></div>
         <div class="figma-tip-grid">${tipCards}</div>
-        <a class="figma-view-all" href="#tips">Browse farming tips →</a>
       </section>
     </div>`;
   };
