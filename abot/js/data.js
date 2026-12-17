@@ -48,7 +48,8 @@
       ['Sweet Potatoes', 'Root Crops', 45, 100, 'Benguet', 'Naturally sweet highland kamote freshly dug from Benguet farms.', 'kg', 'kilogram', 'assets/images/product-sweet-potatoes.png'],
       ['Cow Milk', 'Dairy', 75, 60, 'Laguna', 'Fresh farmstead cow milk bottled daily in Laguna.', 'bottle', 'bottle', 'assets/images/product-cow-milk.png'],
       ['Red Onions', 'Others', 60, 80, 'Ilocos Norte', 'Crisp, aromatic red onions freshly cured and ready for delivery.', 'kg', 'kilogram', 'assets/images/product-red-onions.png'],
-      ['Eggplant', 'Vegetables', 35, 80, 'Pangasinan', 'Firm, glossy eggplant picked fresh from the field.', 'kg', 'kilogram', 'assets/images/product-eggplant.png']
+      ['Eggplant', 'Vegetables', 35, 80, 'Pangasinan', 'Firm, glossy eggplant picked fresh from the field.', 'kg', 'kilogram', 'assets/images/product-eggplant.png'],
+      ['Papaya', 'Fruits', 55, 75, 'Laguna', 'Sweet, ripe papaya harvested fresh from local farms.', 'kg', 'kilogram', 'assets/images/product-papaya.png']
     ].map(function (product, index) {
       return {
         id: index + 1,
@@ -61,9 +62,9 @@
         unit: product[6],
         unitLabel: product[7],
         img: product[8],
-        fid: index + 2,
-        fname: users[index + 1].name,
-        contact: users[index + 1].phone,
+        fid: (index % 7) + 2,
+        fname: users[(index % 7) + 1].name,
+        contact: users[(index % 7) + 1].phone,
         status: 'active'
       };
     });

@@ -30,16 +30,18 @@
         </div>
       </article>`;
     }).join('');
+    const categories = ['All Products', 'Vegetables', 'Fruits', 'Grains', 'Root Crops', 'Dairy', 'Others'];
+    const categoryPills = categories.map(function (category) {
+      const value = category === 'All Products' ? '' : category;
+      const active = s.F.cat === value;
+      return `<button type="button" class="figma-market-category-pill${active ? ' is-active' : ''}" onclick="F.cat='${value}';render()">${category}</button>`;
+    }).join('');
 
     return `<div class="figma-market">
       <div class="figma-market-heading"><p>MARKET</p><h1>Fresh from local farms</h1></div>
+      <div class="figma-market-category-pills" aria-label="Product categories">${categoryPills}</div>
       <div class="figma-market-toolbar">
         <input aria-label="Search products" placeholder="Search products or farmers" value="${E(s.F.q)}" oninput="F.q=this.value;render()">
-        <select aria-label="Category" onchange="F.cat=this.value;render()">
-          <option value="">All categories</option>${['Vegetables', 'Fruits', 'Grains', 'Root Crops', 'Dairy', 'Others'].map(function (category) {
-            return `<option${s.F.cat === category ? ' selected' : ''}>${category}</option>`;
-          }).join('')}
-        </select>
         <select aria-label="Sort" onchange="F.sort=this.value;render()">
           <option value="featured"${s.F.sort !== 'price-low' && s.F.sort !== 'price-high' ? ' selected' : ''}>Featured</option>
           <option value="price-low"${s.F.sort === 'price-low' ? ' selected' : ''}>Price: low to high</option>

@@ -2,12 +2,12 @@
   window.ABOTPages = window.ABOTPages || {};
 
   const categories = [
-    ['Vegetables', 'assets/images/category-vegetables.png'],
-    ['Fruits', 'assets/images/category-fruits.png'],
-    ['Grains', 'assets/images/category-grains.png'],
-    ['Root Crops', 'assets/images/category-root-crops.png'],
-    ['Dairy', 'assets/images/category-dairy.png'],
-    ['Others', 'assets/images/category-others.png']
+    ['Vegetables', 'assets/images/category-vegetables.png?v=20261221', 'is-vegetables'],
+    ['Fruits', 'assets/images/category-fruits.png?v=20261221', 'is-fruits'],
+    ['Grains', 'assets/images/category-grains.png?v=20261221', 'is-grains'],
+    ['Root Crops', 'assets/images/category-root-crops.png?v=20261221', 'is-root-crops'],
+    ['Dairy', 'assets/images/category-dairy.png?v=20261221', 'is-dairy'],
+    ['Others', 'assets/images/category-others.png?v=20261221', 'is-others']
   ];
 
   const heroFeatures = [
@@ -31,21 +31,24 @@
   const tips = [
     {
       label: 'Planting',
+      cls: 'is-planting',
       title: "A Beginner's Guide to Starting Your Own Farm",
       body: 'Learn how to prepare your soil, choose seeds, and care for your plants to build a healthy and productive farm.',
-      image: 'assets/images/tip-planting.png'
+      image: 'assets/images/tip-planting.png?v=20261221'
     },
     {
       label: 'Crop Care',
+      cls: 'is-crop-care',
       title: 'How to Keep Your Crops Healthy',
       body: 'Discover proper watering, fertilizing, and pest control tips to keep your crops thriving.',
-      image: 'assets/images/tip-crop-care.png'
+      image: 'assets/images/tip-crop-care.png?v=20261221'
     },
     {
       label: "Buyer's Guide",
+      cls: 'is-buyers-guide',
       title: "From Farm to Home: A Buyer's Guide",
       body: 'Explore how local farms and fresh crops make their way from farms to your table.',
-      image: 'assets/images/tip-buyer-guide.png'
+      image: 'assets/images/tip-buyer-guide.png?v=20261221'
     }
   ];
 
@@ -72,7 +75,7 @@
     }).join('');
 
     const categoryList = categories.map(function (category) {
-      return `<button type="button" class="figma-category-chip" onclick="F.cat='${category[0]}';go('products')">
+      return `<button type="button" class="figma-category-chip ${category[2]}" onclick="F.cat='${category[0]}';go('products')">
         <img src="${category[1]}" alt="">
         <span>${category[0]}</span>
       </button>`;
@@ -96,14 +99,14 @@
 
     const tipCards = tips.map(function (tipItem) {
       return `<article class="figma-tip-card">
-        <div class="figma-tip-image"><img src="${tipItem.image}" alt=""><span>${E(tipItem.label)}</span></div>
+        <div class="figma-tip-image"><img src="${tipItem.image}" alt=""><span class="${tipItem.cls}">${E(tipItem.label)}</span></div>
         <div class="figma-tip-card-body"><h3>${E(tipItem.title)}</h3><p>${E(tipItem.body)}</p><a href="#tips">Read more →</a></div>
       </article>`;
     }).join('');
 
     return `<div class="figma-page figma-home-page">
       <section class="figma-home-hero">
-        <img class="figma-home-hero-photo" src="assets/images/figma-home-hero.png?v=20261220" alt="Fresh vegetables in a woven basket">
+        <img class="figma-home-hero-photo" src="assets/images/figma-home-hero.png?v=20261221" alt="Fresh fruits and vegetables in a woven bag">
         <div class="figma-home-hero-copy">
           <p>Fresh from Local Farmers</p>
           <h1>Fresh from the<br>Hands that Grow!</h1>
@@ -125,11 +128,11 @@
 
       <section class="figma-section figma-promo-section">
         <div class="figma-promo-card figma-promo-support">
-          <img src="assets/images/promo-support-local.png" alt="">
+          <img src="assets/images/promo-support-local.png?v=20261221" alt="">
           <div><span>ABOT Highlights</span><h2>Support Local,<br>Shop Local!</h2><p>Discover what's new at ABOT.</p></div>
         </div>
         <div class="figma-promo-card figma-promo-seasonal">
-          <img src="assets/images/promo-seasonal.png" alt="">
+          <img src="assets/images/promo-seasonal.png?v=20261221" alt="">
           <div><span>Seasonal Finds</span><h2>Discover What's<br>in Season!</h2><p>Enjoy the best crops of the season!</p></div>
         </div>
       </section>

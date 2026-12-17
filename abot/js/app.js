@@ -69,6 +69,8 @@
     contactMsg: '',
     cart: loadCart(),
     orderFilter: 'all',
+    orderTrackId: null,
+    orderTrackStep: null,
     F: { q: '', cat: '', max: '', loc: '' }
   };
   state.db.products.forEach(function (product) { delete product.ico; });
@@ -205,13 +207,28 @@
     const accountLink = state.me
       ? `<div class="figma-header-account"><span>${escapeHtml(state.me.user)}</span><button type="button" onclick="A.out()">Log out</button></div>`
       : '<a class="figma-header-auth" href="#login">Log In / Sign up</a>';
-    return `<header class="figma-header"><div class="figma-header-inner">
-      <a class="figma-header-logo" href="#landing" aria-label="ABOT Landing Page"><img src="assets/images/abot-logo.png" alt="ABOT"></a>
-      <nav class="figma-header-nav" aria-label="Main navigation">${links.map(function (link) {
-        return `<a href="#${link[0]}"${link[0] === route ? ' class="is-active"' : ''}>${link[1]}</a>`;
-      }).join('')}</nav>
-      ${accountLink}
-    </div></header>`;
+    return `<header class="figma-header">
+      <div class="figma-header-search-row">
+        <form class="figma-header-search" data-f="headerSearch">
+          <input name="q" value="${escapeHtml(state.F.q)}" placeholder="Search for products, categories..." aria-label="Search for products">
+          <button type="submit" aria-label="Search">⌕</button>
+        </form>
+      </div>
+      <div class="figma-header-top">
+        <a class="figma-header-logo" href="#landing" aria-label="ABOT Landing Page"><img src="assets/images/abot-logo.png" alt="ABOT"></a>
+        <nav class="figma-header-nav" aria-label="Main navigation">${links.map(function (link) {
+          const resetTrack = route === 'orders' && link[0] === 'orders'
+            ? ' onclick="orderTrackId=null;orderTrackStep=null;render();return false;"'
+            : '';
+          return `<a href="#${link[0]}"${link[0] === route ? ' class="is-active"' : ''}${resetTrack}>${link[1]}</a>`;
+        }).join('')}</nav>
+        <div class="figma-header-actions">
+          <a class="figma-header-icon" href="#products" aria-label="Saved products">♡</a>
+          <a class="figma-header-icon" href="#products" aria-label="Shopping cart">🛒</a>
+          ${accountLink}
+        </div>
+      </div>
+    </header>`;
   }
 
   const footer = `<footer class="figma-footer"><div class="figma-footer-inner">
@@ -271,6 +288,10 @@
         ? 'That page is for ' + allowedRoles.join(' or ') + ' accounts.'
         : 'Please log in to continue.';
       route = state.me ? 'home' : 'login';
+    }
+    if (route === 'orders' && state.last !== 'orders') {
+      state.orderTrackId = null;
+      state.orderTrackStep = null;
     }
 
     const message = state.msg;
@@ -370,6 +391,10 @@
   };
 
   const handlers = {
+    headerSearch: function (data) {
+      state.F.q = String(data.q || '').trim();
+      go('products');
+    },
     tq: function (data) {
       state.tq = data.q.trim();
       render();
@@ -443,6 +468,7 @@
         city: data.city.trim(),
         postal: data.postal.trim(),
         payment: data.payment,
+        delivery: data.delivery,
         unit: product.unit || 'kg',
         date: today(),
         status: 'pending'
@@ -548,7 +574,7 @@
   };
 
   Object.keys(state).filter(function (key) {
-    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'orderFilter', 'F'].includes(key);
+    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'orderFilter', 'orderTrackId', 'orderTrackStep', 'F'].includes(key);
   }).forEach(function (key) {
     Object.defineProperty(window, key, {
       configurable: true,
