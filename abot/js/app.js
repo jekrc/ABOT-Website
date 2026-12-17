@@ -71,6 +71,7 @@
     orderFilter: 'all',
     orderTrackId: null,
     orderTrackStep: null,
+    profileTab: 'personal',
     F: { q: '', cat: '', max: '', loc: '' }
   };
   state.db.products.forEach(function (product) { delete product.ico; });
@@ -205,7 +206,7 @@
       ['orders', 'My Orders']
     ];
     const accountLink = state.me
-      ? `<div class="figma-header-account"><span>${escapeHtml(state.me.user)}</span><button type="button" onclick="A.out()">Log out</button></div>`
+      ? `<div class="figma-header-account"><a href="#profile" class="figma-header-account-link"><span>${escapeHtml(state.me.user)}</span></a><button type="button" onclick="A.out()">Log out</button></div>`
       : '<a class="figma-header-auth" href="#login">Log In / Sign up</a>';
     return `<header class="figma-header">
       <div class="figma-header-search-row">
@@ -223,7 +224,7 @@
           return `<a href="#${link[0]}"${link[0] === route ? ' class="is-active"' : ''}${resetTrack}>${link[1]}</a>`;
         }).join('')}</nav>
         <div class="figma-header-actions">
-          <a class="figma-header-icon" href="#products" aria-label="Saved products">♡</a>
+          <a class="figma-header-icon" href="#profile" aria-label="My account">👤</a>
           <a class="figma-header-icon" href="#products" aria-label="Shopping cart">🛒</a>
           ${accountLink}
         </div>
@@ -241,6 +242,7 @@
     order: ['buyer'],
     review: ['buyer'],
     orders: ['buyer'],
+    profile: ['buyer', 'farmer', 'admin'],
     sell: ['farmer'],
     manage: ['farmer'],
     forders: ['farmer'],
@@ -334,6 +336,32 @@
       state.msg = 'You have been logged out.';
       go('landing');
     },
+    profileAvatar: async function (input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      if (file.size > 5e5) {
+        state.msg = 'Image is too large. Use one under 500 KB.';
+        return render();
+      }
+      const reader = new FileReader();
+      reader.onload = function () {
+        state.me.avatar = reader.result;
+        save();
+        state.msg = 'Profile photo updated.';
+        render();
+      };
+      reader.onerror = function () {
+        state.msg = 'Unable to read the selected image.';
+        render();
+      };
+      reader.readAsDataURL(file);
+    },
+    profileAddressSelect: function (id) {
+      if (!state.me.addresses || !state.me.addresses.some(function (address) { return address.id === id; })) return;
+      state.me.selectedAddress = id;
+      save();
+      render();
+    },
     order: function (id) {
       if (!state.me) {
         state.msg = 'Please log in as a buyer to order.';
@@ -397,6 +425,73 @@
     },
     tq: function (data) {
       state.tq = data.q.trim();
+      render();
+    },
+    profilePersonal: function (data) {
+      const firstName = String(data.firstName || '').trim();
+      const lastName = String(data.lastName || '').trim();
+      const email = String(data.emailAddress || '').trim();
+      const phone = String(data.contactNumber || '').trim();
+      if (!firstName || !lastName || !email || !phone) {
+        state.msg = 'Please complete all personal information fields.';
+        return render();
+      }
+      state.me.name = `${firstName} ${lastName}`.trim();
+      state.me.email = email;
+      state.me.phone = phone;
+      save();
+      state.msg = 'Personal information updated.';
+      render();
+    },
+    profileAddress: function (data) {
+      const fullName = String(data.addrFullName || '').trim();
+      const phone = String(data.addrContact || '').trim();
+      const street = String(data.addrStreet || '').trim();
+      const city = String(data.addrCity || '').trim();
+      if (!fullName || !phone || !street || !city) {
+        state.msg = 'Please complete name, contact, street, and city.';
+        return render();
+      }
+      const addressParts = [
+        street,
+        String(data.addrBarangay || '').trim(),
+        city,
+        String(data.addrProvince || '').trim(),
+        String(data.addrZip || '').trim()
+      ].filter(Boolean);
+      state.me.addresses = state.me.addresses || [];
+      const address = {
+        id: 'address-' + Date.now(),
+        title: 'Saved Address',
+        name: fullName,
+        phone: phone,
+        address: addressParts.join(', ')
+      };
+      state.me.addresses.push(address);
+      state.me.selectedAddress = address.id;
+      save();
+      state.msg = 'Address added and selected.';
+      render();
+    },
+    profilePassword: function (data) {
+      const currentPassword = String(data.currentPassword || '');
+      const newPassword = String(data.newPassword || '');
+      const confirmPassword = String(data.confirmPassword || '');
+      if (currentPassword !== state.me.pass) {
+        state.msg = 'The current password is incorrect.';
+        return render();
+      }
+      if (newPassword.length < 8) {
+        state.msg = 'New password must be at least 8 characters.';
+        return render();
+      }
+      if (newPassword !== confirmPassword) {
+        state.msg = 'New passwords do not match.';
+        return render();
+      }
+      state.me.pass = newPassword;
+      save();
+      state.msg = 'Password updated successfully.';
       render();
     },
     login: function (data) {
@@ -574,7 +669,7 @@
   };
 
   Object.keys(state).filter(function (key) {
-    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'orderFilter', 'orderTrackId', 'orderTrackStep', 'F'].includes(key);
+    return ['me', 'sel', 'msg', 'ed', 'ed2', 'rm', 'tab', 'tipSel', 'tipTopic', 'tq', 'last', 'lastO', 'lang', 'homeCat', 'signupRole', 'contactMsg', 'orderFilter', 'orderTrackId', 'orderTrackStep', 'profileTab', 'F'].includes(key);
   }).forEach(function (key) {
     Object.defineProperty(window, key, {
       configurable: true,
