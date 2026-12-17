@@ -358,14 +358,21 @@
         </div>
 
         <div class="lp-kaboo">
-          <img class="lp-kaboo-bg" src="assets/images/kaboo-bg.png" alt="">
-          <img class="lp-kaboo-float-left" src="assets/images/kaboo-float-left.png" alt="">
-          <img class="lp-kaboo-float-right" src="assets/images/kaboo-float-right.png" alt="">
+          <svg class="lp-kaboo-ribbons" viewBox="0 0 1080 620" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M-40 390 C 90 310, 140 460, 260 360 C 360 275, 430 430, 560 350"
+                  fill="none" stroke="#b9ebff" stroke-width="46" stroke-linecap="round" opacity="0.65" />
+            <path d="M670 -20 C 610 110, 770 150, 720 280 C 680 385, 860 390, 920 260 C 965 165, 1040 180, 1110 120"
+                  fill="none" stroke="#b9ebff" stroke-width="54" stroke-linecap="round" opacity="0.65" />
+            <path d="M190 -30 C 160 55, 250 95, 210 175"
+                  fill="none" stroke="#b9ebff" stroke-width="34" stroke-linecap="round" opacity="0.55" />
+          </svg>
           <div class="lp-container lp-kaboo-inner">
             <span class="lp-kaboo-badge">${t.kaboo.badge}</span>
             <h2 class="lp-kaboo-title">${t.kaboo.title}</h2>
             <p class="lp-kaboo-desc"><strong>${t.kaboo.lead}</strong>${t.kaboo.body}</p>
             <div class="lp-kaboo-stage">
+              <img class="lp-kaboo-float-left" src="assets/images/kaboo-float-left.png" alt="Kaboo cheering with arms up">
+              <img class="lp-kaboo-float-right" src="assets/images/kaboo-float-right.png" alt="Kaboo sticker">
               <img class="lp-kaboo-bubble" src="assets/images/kaboo-bubble.png" alt="Hello, I'm Kaboo!">
               <img class="lp-kaboo-center" src="assets/images/kaboo-center.png" alt="Kaboo sitting happily on a farm meadow">
             </div>
