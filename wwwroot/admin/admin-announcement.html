@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABOT Announcements</title>
+    <link rel="icon" type="image/png" href="images/ABOT-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="admin-abot.css">
+</head>
+
+<body>
+    <aside class="side-bar">
+        <img class="side-logo" src="images/ABOT-logo.png" alt="abot">
+        <nav class="side-nav" aria-label="Main">
+            <button class="side-link" data-nav="listings" type="button">
+                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+                <span data-i18n="navListings">Product listings</span>
+            </button>
+            <button class="side-link" data-nav="orders" type="button">
+                <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                <span data-i18n="navOrders">Orders</span>
+            </button>
+            <button class="side-link is-active" data-nav="announcements" type="button" aria-current="page">
+                <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                <span data-i18n="navAnnouncements">Announcements</span>
+            </button>
+            <button class="side-link" data-nav="tips" type="button">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span data-i18n="navTips">Farming tips</span>
+            </button>
+        </nav>
+    </aside>
+
+    <div class="page-wrap">
+
+        <header class="hero-banner">
+            <div class="hero-top">
+                <label class="hero-search">
+                    <span class="sr-only">Search</span>
+                    <input id="globalSearch" type="search" placeholder="Search products, orders, farmers..."
+                        data-i18n-placeholder="globalSearch" autocomplete="off">
+                </label>
+                <div class="hero-lang" role="group" aria-label="Language">
+                    <button type="button" class="hero-lang-btn" data-lang="fil">FIL</button>
+                    <button type="button" class="hero-lang-btn is-active" data-lang="en">EN</button>
+                </div>
+                <div class="hero-avatar" title="Maria Santos">MS</div>
+            </div>
+
+            <div class="hero-copy">
+                <h1 class="hero-title"><span data-i18n="welcome">Welcome Back,</span> <span
+                        class="hero-name">User!</span>
+                </h1>
+                <p class="hero-text" data-i18n="heroSub">Manage product listings, orders, farming tips, and
+                    announcements in
+                    one place.</p>
+            </div>
+
+            <img class="hero-kaboo" src="images/waving-kaboo.png" alt="Abot mascot, a waving carabao">
+        </header>
+
+        <main class="page-content">
+
+            <div class="page-workspace ann-workspace">
+
+                <section class="ann-section">
+                    <h2 class="prodlist-title" data-i18n="annTitle">Announcements</h2>
+                    <p class="prodlist-sub" data-i18n="annSub">Share news with farmers and buyers.</p>
+
+                    <div class="ann-list" id="annList"></div>
+                    <p class="ann-empty" id="emptyState" hidden></p>
+
+                    <div class="prodremove-box" id="confirmBox" hidden role="alertdialog"
+                        aria-labelledby="confirmTitle">
+                        <h3 class="prodremove-title" id="confirmTitle" data-i18n="annRemoveTitle">Remove announcement?
+                        </h3>
+                        <p class="prodremove-text" id="confirmText"></p>
+                        <div class="prodremove-actions">
+                            <button type="button" class="btn btn-danger" id="confirmRemove"
+                                data-i18n="annRemoveBtn">Remove
+                                announcement</button>
+                            <button type="button" class="btn btn-ghost" id="confirmKeep" data-i18n="annKeepBtn">Keep
+                                announcement</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="prodedit-panel ann-panel" id="editor" aria-live="polite">
+                    <h2 class="prodedit-title" id="editorTitle" data-i18n="annAdd">Add announcement</h2>
+                    <form id="annForm" novalidate>
+                        <label class="prodedit-field">
+                            <span data-i18n="fTitle">Title</span>
+                            <input id="fTitle" type="text" required maxlength="80"
+                                placeholder="e.g. Preparing your next product listing" data-i18n-placeholder="fTitlePh">
+                        </label>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="fMessage">Message</span>
+                            <textarea id="fMessage" rows="4" required maxlength="400"
+                                placeholder="Write the details here" data-i18n-placeholder="fMessagePh"></textarea>
+                        </label>
+
+                        <div class="prodedit-field">
+                            <span id="coverLabel" data-i18n="fCover">Cover image (optional)</span>
+                            <label class="ann-drop" id="dropZone" for="fCover">
+                                <input id="fCover" class="sr-only" type="file" accept="image/*"
+                                    aria-labelledby="coverLabel">
+                                <img class="ann-drop-preview" id="coverPreview" alt="" hidden>
+                                <span class="ann-drop-text" id="dropText">
+                                    <span data-i18n="dropMain">Drop a photo here or browse</span>
+                                    <small data-i18n="dropSub">If empty, the carabao mascot is used</small>
+                                </span>
+                            </label>
+                        </div>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="fAudience">Who can see it</span>
+                            <select id="fAudience">
+                                <option value="everyone" data-i18n="audEveryone">Everyone</option>
+                                <option value="farmers" data-i18n="audFarmers">Farmers</option>
+                                <option value="buyers" data-i18n="audBuyers">Buyers</option>
+                            </select>
+                        </label>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="fDate">Publish date</span>
+                            <input id="fDate" type="date" required>
+                        </label>
+
+                        <p class="prodedit-error" id="formError" role="alert" hidden></p>
+                        <div class="prodedit-actions">
+                            <button type="submit" class="btn btn-primary" id="publishBtn"
+                                data-i18n="publish">Publish</button>
+                            <button type="button" class="btn btn-ghost" id="cancelBtn"
+                                data-i18n="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </aside>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="admin-abot.js"></script>
+    <script src="admin-session.js"></script>
+    <script src="admin-announcement.js"></script>
+</body>
+
+</html>
