@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABOT farming Tips</title>
+    <link rel="icon" type="image/png" href="images/ABOT-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+    <link rel="stylesheet" href="admin-abot.css" />
+</head>
+
+<body>
+    <aside class="side-bar">
+        <img class="side-logo" src="images/abot-logo.png" alt="abot" />
+        <nav class="side-nav" aria-label="Admin">
+            <button type="button" class="side-link" data-nav="listings">
+                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+                <span data-i18n="navListings">Product listings</span>
+            </button>
+            <button type="button" class="side-link" data-nav="orders">
+                <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                <span data-i18n="navOrders">Orders</span>
+            </button>
+            <button type="button" class="side-link" data-nav="announcements">
+                <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                <span data-i18n="navAnnouncements">Announcements</span>
+            </button>
+            <button type="button" class="side-link is-active" data-nav="tips" aria-current="page">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span data-i18n="navTips">Farming tips</span>
+            </button>
+        </nav>
+    </aside>
+
+    <div class="page-wrap">
+        <header class="hero-banner">
+            <div class="hero-top">
+                <div class="hero-search">
+                    <label class="sr-only" for="globalSearch" data-i18n="globalSearch">Search products, orders,
+                        farmers...</label>
+                    <input id="globalSearch" type="search" autocomplete="off" data-i18n-placeholder="globalSearch"
+                        placeholder="Search products, orders, farmers..." />
+                </div>
+                <div class="hero-lang" role="group" aria-label="Language">
+                    <button type="button" class="hero-lang-btn" data-lang="fil">FIL</button>
+                    <button type="button" class="hero-lang-btn is-active" data-lang="en">EN</button>
+                </div>
+                <span class="hero-avatar" aria-hidden="true">M</span>
+            </div>
+
+            <div class="hero-copy">
+                <h1 class="hero-title"><span data-i18n="welcome">Welcome Back,</span> <span
+                        class="hero-name">User!</span></h1>
+                <p class="hero-text" data-i18n="heroSub">Manage product listings, orders, farming tips, and
+                    announcements in one place.</p>
+            </div>
+
+            <img class="hero-kaboo" src="images/waving-kaboo.png" alt="Abot mascot, a waving carabao" />
+        </header>
+
+        <main class="page-content">
+            <div class="page-workspace ann-workspace">
+
+                <section class="ann-section tips-section">
+                    <h2 class="prodlist-title" data-i18n="tipsTitle">Farming Tips</h2>
+
+                    <div class="tips-filters" id="tipFilters" role="group" aria-label="Topic">
+                        <button type="button" class="is-active" data-topic="all" data-i18n="tipsAll">All topics</button>
+                        <button type="button" data-topic="planting" data-i18n="topicPlanting">Planting</button>
+                        <button type="button" data-topic="care" data-i18n="topicCare">Crop Care</button>
+                        <button type="button" data-topic="buyer" data-i18n="topicBuyer">Buyer’s Guide</button>
+                    </div>
+
+                    <div id="confirmBox" class="prodremove-box" hidden role="alertdialog"
+                        aria-labelledby="confirmTitle">
+                        <h3 class="prodremove-title" id="confirmTitle" data-i18n="gRemoveTitle">Remove guide?</h3>
+                        <p class="prodremove-text" id="confirmText"></p>
+                        <div class="prodremove-actions">
+                            <button type="button" id="confirmRemove" class="btn btn-danger"
+                                data-i18n="gRemoveBtn">Remove guide</button>
+                            <button type="button" id="confirmKeep" class="btn btn-ghost" data-i18n="gKeepBtn">Keep
+                                guide</button>
+                        </div>
+                    </div>
+
+                    <div class="ann-list" id="tipRows"></div>
+                    <p class="ann-empty" id="emptyState" hidden></p>
+                </section>
+
+                <aside class="prodedit-panel ann-panel">
+                    <form id="tipForm" novalidate>
+                        <h2 class="prodedit-title" id="gHeading" data-i18n="gAdd">Add guide</h2>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="gTitle">Title</span>
+                            <input id="gTitle" type="text" maxlength="90" data-i18n-placeholder="gTitlePh"
+                                placeholder="e.g. How to Keep Your Crops Healthy" />
+                        </label>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="gTopic">Topic</span>
+                            <select id="gTopic">
+                                <option value="planting" data-i18n="topicPlanting">Planting</option>
+                                <option value="care" data-i18n="topicCare">Crop Care</option>
+                                <option value="buyer" data-i18n="topicBuyer">Buyer’s Guide</option>
+                            </select>
+                        </label>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="gSummary">Summary</span>
+                            <textarea id="gSummary" maxlength="400" data-i18n-placeholder="gSummaryPh"
+                                placeholder="Write a short description"></textarea>
+                        </label>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="gContent">Full article (optional)</span>
+                            <textarea id="gContent" rows="8" maxlength="20000" data-i18n-placeholder="gContentPh"
+                                placeholder="Blank line = new paragraph. Start a line with ## for a heading and >> for the closing line."></textarea>
+                        </label>
+
+                        <div class="prodedit-field">
+                            <span data-i18n="gCover">Cover image</span>
+                            <label class="ann-drop" id="gDrop" for="gCoverInput">
+                                <img class="ann-drop-preview" id="gPreview" alt="" hidden />
+                                <span class="ann-drop-text" id="gDropText" data-i18n="gDrop">Drop an illustration here
+                                    or browse</span>
+                            </label>
+                            <input id="gCoverInput" class="sr-only" type="file" accept="image/*" />
+                        </div>
+
+                        <label class="prodedit-field">
+                            <span data-i18n="gStatus">Status</span>
+                            <select id="gStatus">
+                                <option value="draft" data-i18n="stDraft">Draft</option>
+                                <option value="published" data-i18n="stPublished">Published</option>
+                            </select>
+                        </label>
+
+                        <p class="prodedit-error" id="formError" role="alert" hidden></p>
+
+                        <div class="prodedit-actions">
+                            <button type="submit" id="publishBtn" class="btn btn-primary" data-status="published"
+                                data-i18n="publish">Publish</button>
+                            <button type="submit" id="draftBtn" class="btn btn-ghost" data-status="draft"
+                                data-i18n="saveDraft">Save draft</button>
+                            <button type="button" id="cancelBtn" class="btn btn-ghost" hidden
+                                data-i18n="cancel">Cancel</button>
+                        </div>
+                    </form>
+                </aside>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="admin-abot.js"></script>
+    <script src="admin-session.js"></script>
+</body>
+
+</html>

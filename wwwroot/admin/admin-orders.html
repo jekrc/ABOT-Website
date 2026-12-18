@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABOT Orders</title>
+    <link rel="icon" type="image/png" href="images/ABOT-icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+        crossorigin="anonymous" referrerpolicy="no-referrer">
+    <link rel="stylesheet" href="admin-abot.css">
+    <link rel="stylesheet" href="admin-orders.css">
+</head>
+
+<body>
+    <aside class="side-bar">
+        <img class="side-logo" src="images/ABOT-logo.png" alt="abot">
+        <nav class="side-nav" aria-label="Main">
+            <button class="side-link" data-nav="listings" type="button">
+                <i class="fa-solid fa-leaf" aria-hidden="true"></i>
+                <span data-i18n="navListings">Product listings</span>
+            </button>
+            <button class="side-link is-active" data-nav="orders" type="button" aria-current="page">
+                <i class="fa-solid fa-receipt" aria-hidden="true"></i>
+                <span data-i18n="navOrders">Orders</span>
+            </button>
+            <button class="side-link" data-nav="announcements" type="button">
+                <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                <span data-i18n="navAnnouncements">Announcements</span>
+            </button>
+            <button class="side-link" data-nav="tips" type="button">
+                <i class="fa-solid fa-book-open" aria-hidden="true"></i>
+                <span data-i18n="navTips">Farming tips</span>
+            </button>
+        </nav>
+    </aside>
+
+    <div class="page-wrap">
+
+        <header class="hero-banner">
+            <div class="hero-top">
+                <label class="hero-search">
+                    <span class="sr-only">Search</span>
+                    <input id="globalSearch" type="search" placeholder="Search products, orders, farmers..."
+                        data-i18n-placeholder="globalSearch" autocomplete="off">
+                </label>
+                <div class="hero-lang" role="group" aria-label="Language">
+                    <button type="button" class="hero-lang-btn" data-lang="fil">FIL</button>
+                    <button type="button" class="hero-lang-btn is-active" data-lang="en">EN</button>
+                </div>
+                <div class="hero-avatar" title="Maria Santos">MS</div>
+            </div>
+
+            <div class="hero-copy">
+                <h1 class="hero-title"><span data-i18n="welcome">Welcome Back,</span> <span
+                        class="hero-name">User!</span>
+                </h1>
+                <p class="hero-text" data-i18n="heroSub">Manage product listings, orders, farming tips, and
+                    announcements in
+                    one place.</p>
+            </div>
+
+            <img class="hero-kaboo" src="images/waving-kaboo.png" alt="Abot mascot, a waving carabao">
+        </header>
+
+        <main class="page-content">
+
+            <section class="stats-grid" aria-label="Summary">
+                <article class="stats-card"><strong class="stats-num" id="mActive">00</strong><span class="stats-label"
+                        data-i18n="mActive">Active listings</span></article>
+                <article class="stats-card"><strong class="stats-num" id="mPending">00</strong><span class="stats-label"
+                        data-i18n="mPending">Pending orders</span></article>
+                <article class="stats-card"><strong class="stats-num" id="mDelivery">00</strong><span
+                        class="stats-label" data-i18n="mDelivery">Out for delivery</span></article>
+                <article class="stats-card"><strong class="stats-num" id="mDone">00</strong><span class="stats-label"
+                        data-i18n="mDone">Completed orders</span></article>
+            </section>
+
+            <div class="orders-workspace">
+
+                <section class="orders-section">
+                    <h2 class="orders-title" data-i18n="ordTitle">Orders</h2>
+                    <p class="orders-sub" data-i18n="ordSub">Track and manage buyer orders.</p>
+
+                    <div class="orders-toolbar">
+                        <form class="orders-search" id="searchForm" role="search">
+                            <input id="orderSearch" type="search" placeholder="Search by order ID, buyer or farmer"
+                                data-i18n-placeholder="ordSearch" autocomplete="off">
+                            <button type="submit" class="orders-search-btn" aria-label="Search">
+                                <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="orders-card">
+                        <div class="orders-filter-row">
+                            <label class="orders-filter">
+                                <span class="sr-only" data-i18n="fltStatus">Status</span>
+                                <select id="fltStatus">
+                                    <option value="" data-i18n="fltStatus">Status</option>
+                                    <option value="pending" data-i18n="stPending">Pending</option>
+                                    <option value="accepted" data-i18n="stAccepted">Confirmed</option>
+                                    <option value="delivery" data-i18n="stDelivery">Out for delivery</option>
+                                    <option value="completed" data-i18n="stCompleted">Completed</option>
+                                    <option value="declined" data-i18n="stDeclined">Declined</option>
+                                    <option value="cancelled" data-i18n="stCancelled">Cancelled</option>
+                                </select>
+                            </label>
+                            <label class="orders-filter">
+                                <span class="sr-only" data-i18n="fltDate">Date range</span>
+                                <select id="fltDate">
+                                    <option value="" data-i18n="fltDate">Date range</option>
+                                    <option value="today" data-i18n="dToday">Today</option>
+                                    <option value="7" data-i18n="d7">Last 7 days</option>
+                                    <option value="30" data-i18n="d30">Last 30 days</option>
+                                </select>
+                            </label>
+                            <label class="orders-filter">
+                                <span class="sr-only" data-i18n="fltPayment">Payment</span>
+                                <select id="fltPayment">
+                                    <option value="" data-i18n="fltPayment">Payment</option>
+                                    <option value="paid" data-i18n="payPaid">Paid</option>
+                                    <option value="unpaid" data-i18n="payUnpaid">Unpaid</option>
+                                </select>
+                            </label>
+                            <label class="orders-filter">
+                                <span class="sr-only" data-i18n="fltMethod">Delivery method</span>
+                                <select id="fltMethod">
+                                    <option value="" data-i18n="fltMethod">Delivery method</option>
+                                    <option value="delivery" data-i18n="mDeliver">Delivery</option>
+                                    <option value="pickup" data-i18n="mPickup">Pickup</option>
+                                </select>
+                            </label>
+                        </div>
+
+                        <div class="orders-scroll">
+                            <table class="orders-table">
+                                <thead>
+                                    <tr>
+                                        <th data-i18n="colOrder">Order #</th>
+                                        <th data-i18n="colBuyer">Buyer</th>
+                                        <th data-i18n="colProductFarmer">Product / farmer</th>
+                                        <th data-i18n="colQty">Qty</th>
+                                        <th data-i18n="colTotal">Total</th>
+                                        <th data-i18n="colPayment">Payment</th>
+                                        <th data-i18n="colStatus">Status</th>
+                                        <th><span class="sr-only" data-i18n="colActions">Actions</span></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orderRows"></tbody>
+                            </table>
+                        </div>
+                        <p class="orders-empty" id="emptyState"></p>
+                    </div>
+
+                    <div class="orders-cancel-box" id="cancelBox" hidden role="alertdialog"
+                        aria-labelledby="cancelTitle">
+                        <h3 class="orders-cancel-title" id="cancelTitle" data-i18n="cancelTitle">Cancel order?</h3>
+                        <p class="orders-cancel-text" id="cancelText"></p>
+                        <label class="orders-field">
+                            <span data-i18n="cancelReason">Cancellation reason</span>
+                            <input id="cancelReason" type="text" maxlength="120">
+                        </label>
+                        <div class="orders-cancel-actions">
+                            <button type="button" class="btn btn-danger" id="confirmCancel" data-i18n="cancelBtn">Cancel
+                                order</button>
+                            <button type="button" class="btn btn-ghost" id="keepOrder" data-i18n="keepBtn">Keep
+                                order</button>
+                        </div>
+                    </div>
+                </section>
+
+                <aside class="orders-panel" id="details" aria-live="polite">
+                    <h2 class="orders-panel-title" data-i18n="detTitle">Order details</h2>
+                    <p class="orders-panel-sub" id="detSub" data-i18n="detEmpty">Select an order to see its details.</p>
+
+                    <div class="orders-det-block">
+                        <h3 class="orders-det-label" data-i18n="detBuyer">Buyer</h3>
+                        <p class="orders-det-value" id="detBuyer">—</p>
+                        <p class="orders-det-value" id="detContact"></p>
+                    </div>
+                    <div class="orders-det-block">
+                        <h3 class="orders-det-label" data-i18n="detFarmer">Farmer</h3>
+                        <p class="orders-det-value" id="detFarmer">—</p>
+                    </div>
+                    <div class="orders-det-block">
+                        <h3 class="orders-det-label" data-i18n="detItems">Items and total</h3>
+                        <ul class="orders-det-lines" id="detItems"></ul>
+                        <dl class="orders-det-totals">
+                            <div>
+                                <dt data-i18n="detSubtotal">Subtotal</dt>
+                                <dd id="detSubtotal">—</dd>
+                            </div>
+                            <div>
+                                <dt data-i18n="detShipping">Shipping fee</dt>
+                                <dd id="detShipping">—</dd>
+                            </div>
+                            <div class="is-total">
+                                <dt data-i18n="detTotal">Total</dt>
+                                <dd id="detTotal">—</dd>
+                            </div>
+                        </dl>
+                    </div>
+                    <div class="orders-det-block">
+                        <h3 class="orders-det-label" data-i18n="detPayment">Payment</h3>
+                        <p class="orders-det-value" id="detPayment">—</p>
+                    </div>
+
+                    <form id="orderForm" novalidate>
+                        <label class="orders-field">
+                            <span data-i18n="fDelivery">Delivery</span>
+                            <input id="fDelivery" type="text" placeholder="Delivery" data-i18n-placeholder="fDelivery"
+                                disabled>
+                        </label>
+                        <label class="orders-field">
+                            <span data-i18n="fCourier">Courier</span>
+                            <input id="fCourier" type="text" placeholder="Assign courier"
+                                data-i18n-placeholder="fCourierPh" maxlength="60" disabled>
+                        </label>
+                        <label class="orders-field">
+                            <span data-i18n="fTracking">Tracking number</span>
+                            <input id="fTracking" type="text" placeholder="Enter tracking number"
+                                data-i18n-placeholder="fTrackingPh" maxlength="40" disabled>
+                        </label>
+                        <label class="orders-field">
+                            <span data-i18n="fStatus">Status</span>
+                            <select id="fStatus" disabled>
+                                <option value="" data-i18n="fStatus">Status</option>
+                                <option value="pending" data-i18n="stPending">Pending</option>
+                                <option value="accepted" data-i18n="stAccepted">Confirmed</option>
+                                <option value="delivery" data-i18n="stDelivery">Out for delivery</option>
+                                <option value="completed" data-i18n="stCompleted">Completed</option>
+                                <option value="declined" data-i18n="stDeclined">Declined</option>
+                            </select>
+                        </label>
+                        <label class="orders-field">
+                            <span data-i18n="fNotes">Internal notes</span>
+                            <textarea id="fNotes" rows="2" placeholder="Notes visible to admins only"
+                                data-i18n-placeholder="fNotesPh" maxlength="300" disabled></textarea>
+                        </label>
+                        <p class="orders-error" id="formError" role="alert" hidden></p>
+                        <div class="orders-actions">
+                            <button type="submit" class="btn btn-primary" id="updateBtn" data-i18n="update"
+                                disabled>Update
+                                status</button>
+                            <button type="button" class="btn btn-ghost" id="openCancel" data-i18n="cancelBtn"
+                                disabled>Cancel order</button>
+                        </div>
+                    </form>
+                </aside>
+
+            </div>
+        </main>
+    </div>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script src="admin-abot.js"></script>
+    <script src="admin-session.js"></script>
+
+</body>
+
+</html>
